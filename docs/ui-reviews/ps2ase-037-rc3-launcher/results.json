@@ -1,0 +1,76 @@
+[
+  {
+    "kind": "rod",
+    "clean": true,
+    "app_id": "ps2ase",
+    "exe_sha256": "688716f07540ebe689fca6b3766780363551748d0869b23bcbb7bc47842538a2",
+    "launcher_entry_sha256": "66671ec5d219a7f1a781cba8c300551875f267ce525cf41cacc9e1bd9b17aba6",
+    "launch_via_engine": true,
+    "launch_via_link_command": true,
+    "running_protection": false,
+    "receipt_and_temp_preserved": false,
+    "appdata_host_markers_preserved": true,
+    "one_catalog_entry": true,
+    "only_one_lnk": true
+  },
+  {
+    "fault_recovery": true,
+    "clean": false,
+    "corrupt": true,
+    "cancel": true,
+    "crash_phase": "activating",
+    "rc3_retry": true,
+    "old_launch_after_recovery": true,
+    "sequence": 117
+  },
+  {
+    "fault_recovery": true,
+    "clean": true,
+    "corrupt": true,
+    "cancel": true,
+    "crash_phase": "activating",
+    "rc3_retry": true,
+    "old_launch_after_recovery": false,
+    "sequence": 117
+  },
+  {
+    "kind": "rod",
+    "clean": false,
+    "app_id": "ps2ase",
+    "exe_sha256": "688716f07540ebe689fca6b3766780363551748d0869b23bcbb7bc47842538a2",
+    "launcher_entry_sha256": "66671ec5d219a7f1a781cba8c300551875f267ce525cf41cacc9e1bd9b17aba6",
+    "launch_via_engine": true,
+    "launch_via_link_command": true,
+    "running_protection": true,
+    "receipt_and_temp_preserved": true,
+    "preferences_preserved": true,
+    "appdata_host_markers_preserved": true,
+    "one_catalog_entry": true,
+    "only_one_lnk": true
+  },
+  {
+    "kind": "bridge",
+    "clean": false,
+    "app_id": "ps2ase",
+    "exe_sha256": "688716f07540ebe689fca6b3766780363551748d0869b23bcbb7bc47842538a2",
+    "launcher_entry_sha256": "66671ec5d219a7f1a781cba8c300551875f267ce525cf41cacc9e1bd9b17aba6",
+    "launch_via_engine": true,
+    "launch_via_link_command": true,
+    "running_protection": true,
+    "receipt_and_temp_preserved": true,
+    "appdata_host_markers_preserved": true,
+    "one_catalog_entry": true,
+    "only_one_lnk": true
+  },
+  {
+    "packaged_rod_gui": true,
+    "ready_confirmed": true,
+    "normal_stop": true,
+    "launcher_version": "0.2.3",
+    "bootstrap_v4": true
+  },
+  {
+    "explicit_recreate_same_app_creates_second_link": true,
+    "existing_link_unchanged": true
+  }
+]

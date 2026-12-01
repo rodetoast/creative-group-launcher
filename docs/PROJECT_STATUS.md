@@ -1,6 +1,6 @@
 # Southpaw 도구 런처 개발 현황
 
-확인일 2026-11-26 · 기본 브랜치 `main` · [개발 브랜치](https://github.com/rodetoast/creative-group-launcher/tree/codex/workspace-refinement-20261125) · [이전 운영 조사 기준 소스 커밋](https://github.com/rodetoast/creative-group-launcher/commit/c1d39e1552456ca2b443287ea0ddc70544d21004)
+확인일 2026-12-01 · 기본 브랜치 `main` · [개발 브랜치](https://github.com/rodetoast/creative-group-launcher/tree/codex/workspace-refinement-20261125) · [이전 운영 조사 기준 소스 커밋](https://github.com/rodetoast/creative-group-launcher/commit/c1d39e1552456ca2b443287ea0ddc70544d21004)
 
 사내 직원이 제작 도구를 설치·실행·업데이트하는 통합 런처입니다.
 
@@ -38,6 +38,10 @@ GUI 0.2.3 / Rod Latest16 운영. 작업 공간과 안정 도구 바로가기, �
 ## Bootstrap v4 교체 (2026-11-26)
 
 [구현·시험과 미검증 범위](BOOTSTRAP_V4_0.2.3.ko.md). 기존 배포 v3를 교체할 수 있게 v4를 별도 작업 경로로 추가했습니다. 첫 v3 시험 묶음은 보관했습니다. 격리된 Rod 직접 설치 및 재구성한 Toast Bridge 경로에서 v4와 실제 Pivot Fixer 바로가기를 확인했습니다. 운영은 GUI 0.2.3 / Rod Latest16과 Toast Latest9입니다. 공개 HTTPS 자산과 두 채널의 조회 정책을 확인했고, 개별 직원 PC 적용과 작업 표시줄 그룹화는 미확인입니다.
+
+## PS2ASE 0.3.7 RC3 런처 검증 (2026-12-01)
+
+[검증 보고서](PS2ASE_0.3.7_LAUNCHER_ACCEPTANCE.ko.md). Rod와 격리 Toast Bridge의 업데이트, 별도 신규 설치, 복구와 동일 RC3 재시도를 확인했습니다. 기존 링크는 갱신에서 보존되며 새 표시명으로 링크를 다시 만들면 추가 링크가 생깁니다. 운영 PS2ASE는 0.3.6이고 다음 Rod 카탈로그는 승인 대기입니다.
 
 ## 패키징과 다음 단계
 
