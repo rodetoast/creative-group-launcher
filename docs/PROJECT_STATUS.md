@@ -10,7 +10,7 @@
 
 ## 배포 상태
 
-**0.2.3 / Bootstrap v4** · `rodetoast-launcher-0.2.3` · `creative-group-launcher--rodetoast-launcher-0.2.3.zip` (onedir) · 실행 파일 `CreativeGroupLauncher.exe`. [Rod 운영 카탈로그](https://github.com/rodetoast/creative-group-releases/releases/tag/rodetoast-catalog-000016)
+**0.2.3 / Bootstrap v4** · `rodetoast-launcher-0.2.3` · `creative-group-launcher--rodetoast-launcher-0.2.3.zip` (onedir) · 실행 파일 `CreativeGroupLauncher.exe`. [Rod 운영 카탈로그](https://github.com/rodetoast/creative-group-releases/releases/tag/rodetoast-catalog-000017)
 
 신규 직원은 [Rod Setup 0.1.6.0](https://github.com/rodetoast/creative-group-releases/releases/tag/employee-setup-0.1.6.0)을 사용합니다. 기존 직원은 바로가기와 업데이트 버튼을 사용합니다. [Toast9](https://github.com/toast-source/creative-group-releases/releases/tag/production-catalog-000009)의 Bridge 0.1.6이 기존 설치의 Rod 진입 경로입니다.
 
@@ -18,7 +18,7 @@
 
 ## 개발과 검증
 
-GUI 0.2.3 / Rod Latest16 운영. 작업 공간과 안정 도구 바로가기, 기존 v3의 v4 자동 교체 및 중복 실행 안내를 제공했습니다.
+GUI 0.2.3 / Bootstrap v4 / Rod Latest17 운영. 작업 공간과 안정 도구 바로가기, 기존 v3의 v4 자동 교체 및 중복 실행 안내를 제공했습니다.
 
 **알려진 제약과 미검증** 과거 Bootstrap WinError 5의 정확한 원인은 미확정입니다. Windows 설치 목록 비노출은 기존 보고서의 제약입니다. 직원별 업데이트 완료는 미확인입니다.
 
@@ -41,7 +41,7 @@ GUI 0.2.3 / Rod Latest16 운영. 작업 공간과 안정 도구 바로가기, �
 
 ## PS2ASE 0.3.7 RC3 런처 검증 (2026-12-01)
 
-[검증 보고서](PS2ASE_0.3.7_LAUNCHER_ACCEPTANCE.ko.md). Rod와 격리 Toast Bridge의 업데이트, 별도 신규 설치, 복구와 동일 RC3 재시도를 확인했습니다. 기존 링크는 갱신에서 보존되며 새 표시명으로 링크를 다시 만들면 추가 링크가 생깁니다. 운영 PS2ASE는 0.3.6이고 다음 Rod 카탈로그는 승인 대기입니다.
+[검증 보고서](PS2ASE_0.3.7_LAUNCHER_ACCEPTANCE.ko.md). Rod와 격리 Toast Bridge의 업데이트, 별도 신규 설치, 복구와 동일 RC3 재시도를 확인했습니다. 기존 링크는 갱신에서 보존되며 새 표시명으로 링크를 다시 만들면 추가 링크가 생깁니다. 동일 RC3는 [Rod17](https://github.com/rodetoast/creative-group-releases/releases/tag/rodetoast-catalog-000017)에 정식 공개됐습니다. 공개 8개 자산과 운영 서명·순번, Rod16 및 Toast Bridge의 공개 카탈로그 조회 호환성을 확인했습니다. Toast9와 시험11은 유지됩니다. 직원 PC 적용은 미확인입니다.
 
 ## 패키징과 다음 단계
 

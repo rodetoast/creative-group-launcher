@@ -32,3 +32,22 @@
 ## 운영 후보 계획
 
 공개 Rod Latest가 여전히 16인 경우에만 다음 순번은 **Rod17 / rodetoast-catalog-000017**입니다. 동일 RC3 ZIP과 검증한 표시명·기존 계약을 반영하고 기존 런처 ZIP 및 다른 네 도구 ZIP·메타데이터를 유지합니다. 변경 바이트는 ps2ase ZIP, catalog.json, catalog.sig.json입니다. 기존 바로가기 재생성의 중복 제약을 공개 전에 검토합니다. 운영 서명, Draft, 공개와 Latest 지정은 별도 승인 후 진행합니다. 운영은 PS2ASE 0.3.6 / Rod16 / Toast9입니다.
+
+## Rod17 운영 배포 (2026-12-01)
+
+[Rod 카탈로그17](https://github.com/rodetoast/creative-group-releases/releases/tag/rodetoast-catalog-000017)을 정식 공개하고 Latest로 지정했습니다. 저장소 ID `1462539740`, Release ID `464392452`, catalog ID `creative-group-launcher-rodetoast-1462539740`, 순번 `17`입니다. 사용자가 바로가기 재생성의 추가 링크 제약을 승인했습니다.
+
+정식 카탈로그에는 **Photoshop ↔ Aseprite 0.3.7**을 `ps2ase` 한 항목으로 게시했습니다. 기존 승인 RC3의 `release_id=0.3.7-rc3-ac0d5d9` 및 원본 ZIP 바이트, `bridge_ui.exe`, 작업 디렉터리 `.`, `required_paths=[]`, `preserve_paths=["temp"]`, onefile·분류·아이콘을 유지했습니다. 런처 0.2.3 / Bootstrap v4 및 다른 네 도구의 ZIP과 서명 카탈로그 내 앱 항목은 Rod16과 일치합니다.
+
+Draft와 공개 HTTPS에서 각각 8개 전체를 다시 받아 크기·SHA-256 및 운영 Ed25519 서명을 검증했습니다. 공개 ZIP 내부 EXE SHA-256은 `688716f07540ebe689fca6b3766780363551748d0869b23bcbb7bc47842538a2`입니다. 기존 Rod16 신뢰 상태를 넣은 프로바이더와 Toast9 Bridge에 내장된 Rod 정책을 사용한 프로바이더 양쪽이 공개 Rod17을 조회·수락했습니다. 17 수락 후 16 재수락은 거부됐습니다. Toast Latest9, 시험 Latest11, 기존 Setup 두 개 및 기존 Rod Release 메타데이터·자산은 유지했습니다. 운영 게시 후 직원 PC 적용, 실제 Toast 전환 재실행과 Photoshop·Aseprite 기능 재시험은 수행하지 않았습니다. 위 격리 Windows 결과를 배포 전 근거로 재사용했습니다.
+
+| 자산 | 바이트 | SHA-256 |
+| --- | ---: | --- |
+| `ase-viewer--0.5.8.4-team-3bf37dd.zip` | 22085231 | `2532c273c4cf9930cf882ef1f84cae55c9a97479a69123431560b1299edec2d2` |
+| `catalog.json` | 27766 | `1754f52ab3bfa18c3631efcfe3a6937013e1c7cd4b0c85ac934dab8221d9314d` |
+| `catalog.sig.json` | 239 | `99d91654c1802dfc98fd8eb75b930649748e4c2244cb512325505e355ec62cc4` |
+| `creative-group-launcher--rodetoast-launcher-0.2.3.zip` | 70951055 | `f8af61ed21beec2382796e1bf10a51a59f1089cd9c8cfbfd4d02ca95c62f888e` |
+| `pivot-fixer--0.3.3-team-80b84c9.zip` | 20709116 | `214c966925e9def3aeebeb0245359e355606bf3627c47b29d956a78e5ec37361` |
+| `ps2ase--0.3.7-rc3-ac0d5d9.zip` | 59384136 | `1fb75f6656c44b2f92106e97f3f30ce420248456a18e5168c865dab8122c851b` |
+| `tag-master--0.4.0-team-7263f8d.zip` | 38813495 | `80865038ddab9a1b9050d04cbb48cb777edf4e6419caafb05b8b51c0f6962299` |
+| `tilenamer--0.1.6-rc3-8ba7a1e.zip` | 54046715 | `aac38dc3a47dffe1a1cb7c2de3048922c4e45240df84ba6a6347107d67b9c3b4` |
