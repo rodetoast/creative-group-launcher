@@ -26,7 +26,7 @@ GUI 0.2.3 / Bootstrap v4 / Rod Latest17 운영. 작업 공간과 안정 도구 �
 
 ## 0.2.4 업데이트 선택 후보 (2026-12-04)
 
-[후보·검증·운영 경계](UPDATE_DIALOG_0.2.4.ko.md) · [실제 Windows 화면](ui-reviews/0.2.4/README.md). 기존 버전 실행과 업데이트를 선택할 수 있습니다. (3) Aseprite Tag Tools 0.5.0 RC2 아이콘과 카탈로그 노트 후보를 적용했습니다. 관련 QML 12개, 시험키 Windows GUI 갱신·ready/confirmed 및 Tag Tools 격리 설치 경로를 확인했습니다. 운영 런처는 0.2.3 / Rod17이며 0.2.4는 미서명 로컬 후보입니다.
+[Rod18 최종 통합 후보](UPDATE_DIALOG_0.2.4.ko.md#rod18-통합-후보-확정) · [Windows 화면](ui-reviews/0.2.4/README.md). 런처 0.2.4의 기존 ZIP을 유지하고 (3) Aseprite Tag Tools 0.5.0 RC4와 표준 노트를 적용했습니다. 런처 갱신 전후 QML의 도구 업데이트·데이터 보존 및 RC4 Windows 실행을 확인했습니다. 운영 런처는 0.2.3 / Rod17이며 Rod18은 미서명 후보입니다.
 
 ## 작업 공간 후속 개발 (2026-11-25)
 
