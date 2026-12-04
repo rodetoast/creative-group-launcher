@@ -882,6 +882,13 @@ class MainWindow(QMainWindow):
         label, accepted = QInputDialog.getItem(self, title, message, choices, 0, False)
         return label if accepted else None
 
+    def _confirm_launcher_update(self, session, candidate, change):
+        return self._ask("런처 업데이트",
+                         f"{change}\n업데이트를 검증한 후 런처를 재시작합니다. 설치 앱과 사용자 데이터는 유지됩니다.")
+
+    def _confirm_app_change(self, app, installed, title, text, *, can_launch):
+        return "update" if self._ask(title, text, default_no=True) else None
+
     def update_launcher(self):
         session, candidate = self.managed_session, self.launcher_candidate
         if not session or not candidate or not self.online or self.task or self._launcher_handoff:
@@ -891,8 +898,11 @@ class MainWindow(QMainWindow):
             change = f"설치 v{session.current.version} → {target}\n전환 단계 v{candidate.version}을 자동 적용합니다."
         else:
             change = f"설치 v{session.current.version} → 최신 v{candidate.version}"
-        if not self._ask("런처 업데이트",
-                         f"{change}\n업데이트를 검증한 후 런처를 재시작합니다. 설치 앱과 사용자 데이터는 유지됩니다."):
+        if not self._confirm_launcher_update(session, candidate, change):
+            return
+        if (self.managed_session is not session or self.launcher_candidate != candidate
+                or not self.online or self.task or self._launcher_handoff):
+            self.message.setText("런처 업데이트 상태가 변경되었습니다. 다시 확인해 주세요.")
             return
 
         def prepared(transaction):
@@ -999,9 +1009,23 @@ class MainWindow(QMainWindow):
                 text += "\n선택한 버전은 그 폴더에 보존된 기존 설정과 작업 파일을 사용합니다."
             elif installed:
                 text += "\n기존 버전은 보존하고, 등록된 사용자 설정을 새 버전으로 복사합니다."
-            if not self._ask(title, text, default_no=True):
-                return
             provider = self.provider
+            decision = self._confirm_app_change(app, installed, title, text, can_launch=bool(
+                installed and update and not local_error and not self.github_test_mode))
+            if decision is None:
+                return
+            if (self.selected() != app or self.task or self._launcher_handoff
+                    or self.installer.pending_recovery(app.app_id)
+                    or self.installer.installed(app.app_id) != installed):
+                raise LauncherError("설치 상태가 변경되었습니다. 다시 확인해 주세요.")
+            if decision == "launch":
+                self.installer.resolve_launch(installed)
+                self.launch()
+                return
+            if (not self.online or self.catalog_error or self.provider is not provider):
+                raise LauncherError("업데이트 목록 상태가 변경되었습니다. 다시 확인해 주세요.")
+            if self.installer.is_running(app.app_id):
+                raise LauncherError("프로그램이 실행 중입니다. 종료한 뒤 다시 시도해 주세요.")
             self.cancel_button.setEnabled(True)
             def install(progress, cancel):
                 if retained_latest:

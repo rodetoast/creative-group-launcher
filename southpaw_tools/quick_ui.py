@@ -123,34 +123,53 @@ class Field:
         if text == getattr(self, "_notes_source", None):
             return
         self._notes_source = text
-        source = re.sub(r'(?im)^Build source commit:\s*\n\s*`?[0-9a-f]{7,40}`?\s*\n', '', text)
-        document = NotesDocument()
-        document.setMarkdown(source, NotesDocument.MarkdownFeature.MarkdownDialectGitHub
-                             | NotesDocument.MarkdownFeature.MarkdownNoHTML)
-        blocks = []
-        block = document.begin()
-        while block.isValid():
-            raw = block.text().replace("\ufffc", "").strip()
-            if raw:
-                blocks.append({"text": raw, "level": block.blockFormat().headingLevel(),
-                               "bullet": block.textList() is not None})
-            block = block.next()
-        self.blocks = blocks
-        groups = []
-        for item in blocks:
-            match = re.search(r"(?<![\w.])v?\d+(?:\.\d+){1,3}(?:[- ]?RC\d+)?\b",
-                              item["text"], flags=re.IGNORECASE) if item["level"] else None
+        self.groups, plain = release_note_groups(text)
+        self.setText(plain)
+        self.notify()
+
+
+NOTE_ICONS = {
+    "디자인": "palette", "신규 기능": "sparkles", "정확도": "list-checks",
+    "편의성": "mouse-pointer-click", "성능": "zap", "데이터 보호": "shield-check",
+    "파일 처리": "scissors", "호환성": "plug", "오류 수정": "bug", "도움말": "book-open",
+}
+VERSION_HEADING = re.compile(
+    r"(?<![\w.])v?\d+(?:\.\d+){1,3}(?:[- ]?RC\d+)?\b", re.IGNORECASE)
+
+
+def release_note_groups(text):
+    """Project signed Markdown onto plain text. Neither view renders links or HTML."""
+    source = re.sub(r"(?im)^Build source commit:\s*\n\s*`?[0-9a-f]{7,40}`?\s*\n", "", text)
+    document = NotesDocument()
+    document.setMarkdown(source, NotesDocument.MarkdownFeature.MarkdownDialectGitHub
+                         | NotesDocument.MarkdownFeature.MarkdownNoHTML)
+    groups = []
+    block = document.begin()
+    while block.isValid():
+        raw = block.text().replace("\ufffc", "").strip()
+        level = block.blockFormat().headingLevel()
+        if raw:
+            category, separator, title = raw.partition(":") if level else ("", "", "")
+            category = category.strip()
+            notice = raw if level and raw in {"보존 안내", "제한 사항"} else ""
+            match = VERSION_HEADING.search(raw) if 0 < level <= 2 and not notice else None
             if match:
-                version = match.group()
-                title = (item["text"][:match.start()] + item["text"][match.end():]).strip(" −–—-:·[]()")
-                groups.append({"version": version, "title": title, "blocks": []})
+                suffix = (raw[:match.start()] + raw[match.end():]).strip(" −–—-:·[]()")
+                groups.append({"version": match.group(), "title": suffix, "blocks": []})
             else:
                 if not groups:
                     groups.append({"version": "", "title": "", "blocks": []})
-                groups[-1]["blocks"].append(item)
-        self.groups = groups
-        self.setText(document.toPlainText())
-        self.notify()
+                classified = level >= 3 and bool(separator and title.strip())
+                icon = NOTE_ICONS.get(category, "info") if classified else "info" if level else ""
+                if notice:
+                    icon = "shield-check" if notice == "보존 안내" else "info"
+                groups[-1]["blocks"].append({
+                    "text": title.strip() if classified and category in NOTE_ICONS else raw,
+                    "level": level, "bullet": block.textList() is not None, "icon": icon,
+                    "notice": notice,
+                })
+        block = block.next()
+    return [g for g in groups if g["blocks"]], document.toPlainText()
 
 
 class AppImages(QQuickImageProvider):
@@ -323,8 +342,7 @@ class LauncherSurface(QObject):
                           row["id"] == app.app_id and row["update"] for row in self._all_rows) if app else False,
                       installNotice=dict(w.install_notice),
                       shortcutAvailable=bool(w.tool_entry and not w.github_test_mode),
-                      issues=dict(w.app_issues), noteBlocks=getattr(w.notes, "blocks", []),
-                      noteGroups=getattr(w.notes, "groups", []))
+                      issues=dict(w.app_issues), noteGroups=getattr(w.notes, "groups", []))
         return result
 
     @Property("QVariantMap", notify=promptChanged)
@@ -454,12 +472,13 @@ class LauncherSurface(QObject):
         self.window.install_notice = {}
         self.invalidate()
 
-    def ask(self, title, text, choices=(), *, information=False):
+    def ask(self, title, text, choices=(), *, information=False, update=None):
         if self._loop is not None:
             return None
         loop = self._loop = QEventLoop(self)
         self._reply = None
-        self._prompt = {"title": title, "text": text, "choices": list(choices), "information": information}
+        self._prompt = {"title": title, "text": text, "choices": list(choices),
+                        "information": information, "update": update or {}}
         self.promptChanged.emit()
         try:
             if self._prompt:
@@ -699,6 +718,33 @@ class QuickLauncherWindow(MainWindow):
 
     def _ask(self, title, message, *, default_no=False):
         return bool(self.surface.ask(title, message))
+
+    def _confirm_app_change(self, app, installed, title, text, *, can_launch):
+        if installed is None:
+            return super()._confirm_app_change(app, installed, title, text, can_launch=can_launch)
+        action = "복구 설치" if title == "복구 설치" else "업데이트"
+        return self._ask_update("프로그램 " + action, app, installed.version, app.version,
+                                text.split("\n", 1)[-1] if "\n" in text else "",
+                                "기존 버전 실행" if can_launch else "", action)
+
+    def _confirm_launcher_update(self, session, candidate, change):
+        bridge = self._is_bridge_update(candidate)
+        target = (self.launcher_target or "미확인") if bridge else candidate.version
+        transition = (f"전환 단계 v{candidate.version}을 자동 적용합니다. " if bridge else "")
+        return self._ask_update("런처 업데이트", candidate, session.current.version, target,
+                                transition + "업데이트를 검증한 후 런처를 재시작합니다. 설치 앱과 사용자 데이터는 유지됩니다.",
+                                "기존 버전 계속 사용", "업데이트") == "update"
+
+    def _ask_update(self, title, app, current, target, guidance, secondary, action):
+        groups, _ = release_note_groups(app.release_notes)
+        target_notes = [g for g in groups if g["version"].removeprefix("v").removeprefix("V") == app.version]
+        notes_heading = "대상 릴리스 변경 내역" if target_notes else "카탈로그 변경 내역"
+        is_launcher = app.app_id == "creative-group-launcher"
+        return self.surface.ask(title, "", ("launch", "update"), update={
+            "name": app.display_name, "description": app.description, "appId": app.app_id,
+            "current": current, "target": target, "groups": target_notes or groups, "notesHeading": notes_heading,
+            "guidance": guidance, "secondary": secondary, "action": action, "launcher": is_launcher,
+        })
 
     def _choose_item(self, title, message, choices):
         return self.surface.ask(title, message, choices)

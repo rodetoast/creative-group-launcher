@@ -154,7 +154,7 @@ class QuickUiTests(unittest.TestCase):
         QTest.qWait(180)
         self.assertEqual(window.surface.view["title"]["text"], window.surface.rows[0]["title"])
         self.click(window, "notesDisclosure")
-        self.assertTrue(window.surface.view["noteBlocks"])
+        self.assertTrue(window.surface.view["noteGroups"])
         drawer = window.quick.rootObject().findChild(QObject, "toolDetail")
         self.assertTrue(drawer.property("visible"))
         QTest.keyClick(window.quick, Qt.Key.Key_Escape)
@@ -254,6 +254,64 @@ class QuickUiTests(unittest.TestCase):
         self.click(window, "removeAction")
         self.wait_task(window)
         self.assertIsNone(self.engine.installed("dummy"))
+
+    def test_update_choice_launches_current_without_consuming_update(self):
+        original, app = package(self.root / "packages")
+        self.engine.install(app, LocalProvider(original))
+        source, upgraded = package(self.root / "packages", "r2", version="1.1")
+        upgraded = replace(upgraded, release_notes="## v1.1\n### 디자인: 새 화면\n동작 유지")
+        catalog = self.root / "catalog.json"
+        atomic_json(catalog, catalog_document([upgraded]))
+        window = self.window(catalog_path=catalog)
+        window.provider, window.online = LocalProvider(source), True
+        window.render()
+        test_ui.APPLICATION.processEvents()
+
+        def dismiss_with_escape():
+            QTest.keyClick(window.quick, Qt.Key.Key_Return)
+            self.assertTrue(window.surface.prompt)
+            QTest.keyClick(window.quick, Qt.Key.Key_Escape)
+
+        QTimer.singleShot(100, dismiss_with_escape)
+        self.click(window, "primaryAction")
+        self.assertEqual(self.processes.calls, [])
+        self.assertEqual(self.engine.installed("dummy"), app)
+        QTimer.singleShot(100, lambda: self.click(window, "runCurrentUpdateAction"))
+        self.click(window, "primaryAction")
+        self.assertEqual(len(self.processes.calls), 1)
+        self.assertEqual(self.engine.installed("dummy"), app)
+        self.assertTrue(window.surface.rows[0]["update"])
+
+        def starts_while_waiting():
+            self.processes.running = True
+            self.click(window, "confirmAction")
+
+        self.processes.running = False
+        window.render()
+        test_ui.APPLICATION.processEvents()
+        QTimer.singleShot(100, starts_while_waiting)
+        self.click(window, "primaryAction")
+        self.assertIsNone(window.task)
+        self.assertEqual(self.engine.installed("dummy"), app)
+        self.assertIn("실행 중", window.message.text())
+
+
+    def test_release_notes_groups_keep_structured_and_legacy_text(self):
+        from southpaw_tools.quick_ui import release_note_groups
+
+        groups, _ = release_note_groups(
+            "## v1.1\n### 디자인: 새 화면\n문구 [링크](https://example.invalid)\n"
+            "### 제한 사항\n설명\n### 사용자 분류: 알림\n**강조**\n"
+            "## v1.0\n- 기존 항목\n![이미지](https://example.invalid/image.png)\n"
+        )
+        self.assertEqual([group["version"] for group in groups], ["v1.1", "v1.0"])
+        self.assertEqual(groups[0]["blocks"][0]["text"], "새 화면")
+        self.assertEqual(groups[0]["blocks"][0]["icon"], "palette")
+        self.assertEqual(groups[0]["blocks"][2]["notice"], "제한 사항")
+        self.assertEqual(groups[0]["blocks"][4]["icon"], "info")
+        self.assertTrue(groups[1]["blocks"][0]["bullet"])
+        self.assertNotIn("https://", str(groups))
+        self.assertEqual(release_note_groups("   ")[0], [])
 
     def test_refresh_button_recovers_after_failure_and_queries_again(self):
         window = self.window()

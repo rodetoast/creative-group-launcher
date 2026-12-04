@@ -191,6 +191,36 @@ Item {
                 const offset = kind === "up" ? 3 : -3
                 ctx.moveTo(5, 10 + offset); ctx.lineTo(10, 10 - offset); ctx.lineTo(15, 10 + offset)
                 break
+            case "palette":
+                ctx.path = "M16 12 C20 8 14 2 9 3 C3 4 1 8 3 13 C5 18 10 18 11 15 C11 12 13 13 16 12 M6 9 h0.2 M9 6 h0.2 M13 7 h0.2"
+                break
+            case "sparkles":
+                ctx.path = "M9 2 L11 7 L16 9 L11 11 L9 16 L7 11 L2 9 L7 7 Z M15 14 v4 M13 16 h4"
+                break
+            case "list-checks":
+                ctx.path = "M2 5 l2 2 l3 -4 M10 5 h8 M2 13 l2 2 l3 -4 M10 13 h8"
+                break
+            case "mouse-pointer-click":
+                ctx.path = "M7 6 L16 10 L12 12 L10 17 Z M6 2 v2 M2 6 h2 M3 3 l1 1 M9 3 l1 -1 M3 9 l-1 1"
+                break
+            case "zap":
+                ctx.path = "M11 2 L4 11 H9 L8 18 L16 8 H11 Z"
+                break
+            case "shield-check":
+                ctx.path = "M10 2 L16 5 V10 Q16 15 10 18 Q4 15 4 10 V5 Z M7 10 l2 2 l4 -4"
+                break
+            case "scissors":
+                ctx.path = "M7 7 L17 16 M7 13 L17 4 M2 5 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M2 15 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0"
+                break
+            case "plug":
+                ctx.path = "M6 3 v4 M14 3 v4 M4 7 h12 M6 7 v4 q0 4 4 4 q4 0 4 -4 V7 M10 15 v3"
+                break
+            case "bug":
+                ctx.path = "M10 5 q4 0 4 4 v5 q0 4 -4 4 q-4 0 -4 -4 V9 q0 -4 4 -4 M7 3 l2 2 M13 3 l-2 2 M2 8 l4 1 M2 14 h4 M18 8 l-4 1 M18 14 h-4 M7 10 h6"
+                break
+            case "book-open":
+                ctx.path = "M10 5 Q6 2 2 4 V15 Q6 13 10 16 Q14 13 18 15 V4 Q14 2 10 5 V16"
+                break
             default:
                 ctx.arc(10, 10, 7.4, 0, Math.PI * 2)
                 ctx.moveTo(10, 9.5); ctx.lineTo(10, 13.8)
@@ -1125,65 +1155,9 @@ Item {
                             opacity: root.notesExpanded ? 1 : 0
                             Behavior on opacity { NumberAnimation { duration: root.transitionMs } }
                             spacing: root.tightGap
-                            Repeater {
-                                model: parent.visible ? root.dataView.noteGroups : []
-                                delegate: Rectangle {
-                                    id: releaseGroup
-                                    required property var modelData
-                                    Layout.fillWidth: true
-                                    implicitHeight: releaseBody.implicitHeight + 22
-                                    color: root.card
-                                    radius: root.radius
-                                    border.color: root.line
-                                    ColumnLayout {
-                                        id: releaseBody
-                                        anchors.fill: parent
-                                        anchors.margins: 11
-                                        spacing: 6
-                                        Flow {
-                                            Layout.fillWidth: true
-                                            visible: modelData.version !== ""
-                                            spacing: 8
-                                            StatusPill {
-                                                text: modelData.version
-                                                tone: root.accent
-                                                backgroundColor: root.accentPad
-                                            }
-                                            Caption {
-                                                width: Math.min(implicitWidth, parent.width)
-                                                height: Math.max(23, implicitHeight)
-                                                wrapMode: Text.Wrap
-                                                verticalAlignment: Text.AlignVCenter
-                                                text: modelData.title
-                                                visible: text.length > 0
-                                                color: root.ink
-                                                font.bold: true
-                                            }
-                                        }
-                                        Repeater {
-                                            model: releaseGroup.modelData.blocks
-                                            delegate: RowLayout {
-                                                required property var modelData
-                                                Layout.fillWidth: true
-                                                spacing: 6
-                                                Caption {
-                                                    visible: modelData.bullet
-                                                    text: "•"
-                                                    color: root.accent
-                                                    Layout.alignment: Qt.AlignTop
-                                                }
-                                                Caption {
-                                                    Layout.fillWidth: true
-                                                    text: modelData.text
-                                                    color: modelData.level ? root.ink : root.muted
-                                                    font.bold: modelData.level > 0
-                                                    wrapMode: Text.Wrap
-                                                    lineHeight: 1.16
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+                            ReleaseNotesBlocks {
+                                Layout.fillWidth: true
+                                groups: parent.visible ? root.dataView.noteGroups : []
                             }
                         }
                         ColumnLayout {
@@ -1262,6 +1236,95 @@ Item {
                         command: "launch"
                         visible: root.dataView.launch_current.visible
                         enabled: root.dataView.launch_current.enabled
+                    }
+                }
+            }
+        }
+    }
+
+    component ReleaseNotesBlocks: ColumnLayout {
+        id: notesView
+        property var groups: []
+        spacing: root.tightGap
+        Caption {
+            Layout.fillWidth: true
+            visible: !notesView.groups.length
+            text: "등록된 변경 내역이 없습니다."
+            wrapMode: Text.Wrap
+        }
+        Repeater {
+            model: notesView.groups
+            delegate: Rectangle {
+                id: releaseGroup
+                required property var modelData
+                Layout.fillWidth: true
+                implicitHeight: releaseBody.implicitHeight + 22
+                color: root.card
+                radius: root.radius
+                border.color: root.line
+                ColumnLayout {
+                    id: releaseBody
+                    anchors.fill: parent
+                    anchors.margins: 11
+                    spacing: 6
+                    Flow {
+                        Layout.fillWidth: true
+                        visible: releaseGroup.modelData.version !== ""
+                        spacing: 8
+                        StatusPill {
+                            text: releaseGroup.modelData.version
+                            tone: root.accent
+                            backgroundColor: root.accentPad
+                        }
+                        Caption {
+                            width: Math.min(implicitWidth, parent.width)
+                            height: Math.max(23, implicitHeight)
+                            wrapMode: Text.Wrap
+                            verticalAlignment: Text.AlignVCenter
+                            text: releaseGroup.modelData.title
+                            visible: text.length > 0
+                            color: root.ink
+                            font.bold: true
+                        }
+                    }
+                    Repeater {
+                        model: releaseGroup.modelData.blocks
+                        delegate: RowLayout {
+                            id: noteRow
+                            required property var modelData
+                            Layout.fillWidth: true
+                            spacing: 8
+                            Rectangle {
+                                visible: noteRow.modelData.icon !== ""
+                                Layout.preferredWidth: 28
+                                Layout.preferredHeight: 28
+                                Layout.alignment: Qt.AlignTop
+                                radius: 7
+                                color: launcher.dark ? "#242637" : root.accentPad
+                                Glyph {
+                                    anchors.centerIn: parent
+                                    width: 16; height: 16
+                                    kind: noteRow.modelData.icon
+                                    ink: noteRow.modelData.notice === "제한 사항" ? root.amber : root.accent
+                                }
+                            }
+                            Caption {
+                                visible: noteRow.modelData.bullet
+                                text: "•"
+                                color: root.accent
+                                Layout.alignment: Qt.AlignTop
+                            }
+                            Caption {
+                                Layout.fillWidth: true
+                                Layout.alignment: noteRow.modelData.level ? Qt.AlignVCenter : Qt.AlignTop
+                                text: noteRow.modelData.text
+                                color: noteRow.modelData.notice === "제한 사항" ? root.amber
+                                       : noteRow.modelData.level ? root.ink : root.muted
+                                font.bold: noteRow.modelData.level > 0
+                                wrapMode: Text.Wrap
+                                lineHeight: 1.16
+                            }
+                        }
                     }
                 }
             }
@@ -1392,10 +1455,24 @@ Item {
         objectName: "approvalDialog"
         property Item returnFocus: null
         readonly property bool removal: launcher.prompt.title === "프로그램 제거"
+        readonly property var updateData: launcher.prompt.update || ({})
+        readonly property bool updateChoice: !!updateData.appId
+        readonly property bool secondaryChoice: updateChoice && !!updateData.secondary
+        width: Math.min(updateChoice ? 620 : 480, root.width - 32)
+        height: updateChoice ? Math.min(670, root.height - 32) : implicitHeight
+        background: Rectangle {
+            color: approval.updateChoice && launcher.dark ? "#151722" : root.card
+            radius: root.radius
+            border.color: root.line
+        }
+        function versionText(version) {
+            return version === "미확인" ? version : "v" + version
+        }
+
         closePolicy: Popup.CloseOnEscape
                      | (launcher.prompt.information ? Popup.CloseOnReleaseOutside : Popup.NoAutoClose)
         title: launcher.prompt.title || ""
-        onOpened: cancelApproval.forceActiveFocus()
+        onOpened: (updateChoice ? closeApproval : cancelApproval).forceActiveFocus()
         onClosed: {
             if (launcher.prompt.title) launcher.reply(false, -1)
             if (returnFocus && returnFocus.visible && returnFocus.enabled) returnFocus.forceActiveFocus()
@@ -1422,6 +1499,7 @@ Item {
                     wrapMode: Text.WordWrap
                 }
                 LauncherButton {
+                    id: closeApproval
                     objectName: "closeApprovalAction"
                     text: "닫기"
                     glyph: "close"
@@ -1433,7 +1511,85 @@ Item {
         contentItem: ColumnLayout {
             spacing: 10
             ScrollView {
+                id: updateScroll
+                objectName: "updateNotesScroll"
+                visible: approval.updateChoice
                 Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                contentWidth: availableWidth
+                ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+                ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded; active: true }
+                onVisibleChanged: if (visible) contentItem.contentY = 0
+                ColumnLayout {
+                    width: updateScroll.availableWidth - 10
+                    spacing: root.tightGap
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 12
+                        Image {
+                            Layout.preferredWidth: 52
+                            Layout.preferredHeight: 52
+                            sourceSize.width: 72
+                            source: approval.updateChoice ? "image://southpaw/" + approval.updateData.appId : ""
+                            fillMode: Image.PreserveAspectFit
+                        }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 3
+                            Caption {
+                                Layout.fillWidth: true
+                                text: approval.updateData.name || ""
+                                font.pixelSize: root.heading + 2
+                                font.bold: true
+                                color: root.ink
+                                wrapMode: Text.Wrap
+                            }
+                            Caption {
+                                Layout.fillWidth: true
+                                text: approval.updateData.description || ""
+                                wrapMode: Text.Wrap
+                            }
+                        }
+                    }
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: root.tightGap
+                        StatusPill { text: "설치 " + approval.versionText(approval.updateData.current || "") }
+                        Caption { text: "→"; height: 23; verticalAlignment: Text.AlignVCenter }
+                        StatusPill {
+                            text: "대상 " + approval.versionText(approval.updateData.target || "")
+                            tone: root.accent
+                            backgroundColor: root.accentPad
+                        }
+                    }
+                    Caption {
+                        Layout.fillWidth: true
+                        text: approval.updateData.notesHeading || ""
+                        color: root.ink
+                        font.bold: true
+                    }
+                    ReleaseNotesBlocks {
+                        Layout.fillWidth: true
+                        groups: approval.updateData.groups || []
+                    }
+                    Caption {
+                        Layout.fillWidth: true
+                        visible: text.length > 0
+                        text: approval.updateData.guidance || ""
+                        wrapMode: Text.Wrap
+                    }
+                }
+            }
+            Rectangle {
+                visible: approval.updateChoice
+                Layout.fillWidth: true
+                Layout.preferredHeight: 1
+                color: root.line
+            }
+            ScrollView {
+                Layout.fillWidth: true
+                visible: !approval.updateChoice
                 Layout.preferredHeight: launcher.prompt.information ? 270 : Math.min(185, Math.max(60, dialogText.contentHeight + 6))
                 contentWidth: availableWidth
                 TextArea {
@@ -1453,23 +1609,38 @@ Item {
                 objectName: "versionChoices"
                 Layout.fillWidth: true
                 model: launcher.prompt.choices || []
-                visible: count > 0
+                visible: !approval.updateChoice && count > 0
             }
             RowLayout {
                 Layout.alignment: Qt.AlignRight
+                Layout.fillWidth: approval.updateChoice
+                LauncherButton {
+                    objectName: "runCurrentUpdateAction"
+                    visible: approval.secondaryChoice
+                    Layout.fillWidth: approval.secondaryChoice
+                    text: approval.secondaryChoice ? approval.updateData.secondary + " · v" + approval.updateData.current : ""
+                    glyph: approval.updateData.launcher ? "" : "play"
+                    onClicked: { launcher.reply(true, 0); approval.close() }
+                }
                 LauncherButton {
                     id: cancelApproval
+                    visible: !approval.secondaryChoice
                     objectName: "cancelApprovalAction"
                     text: launcher.prompt.information ? "닫기" : "취소"
                     onClicked: { launcher.reply(false, -1); approval.close() }
                 }
                 LauncherButton {
                     objectName: "confirmAction"
-                    text: approval.removal ? "제거" : "확인"
+                    Layout.fillWidth: approval.updateChoice
+                    text: approval.updateChoice
+                          ? approval.updateData.action + (approval.updateData.target === "미확인"
+                              ? "" : " · v" + approval.updateData.target)
+                          : approval.removal ? "제거" : "확인"
+                    glyph: approval.updateChoice ? "refresh" : ""
                     destructive: approval.removal
                     emphasis: !approval.removal
                     visible: !launcher.prompt.information
-                    onClicked: { launcher.reply(true, choices.currentIndex); approval.close() }
+                    onClicked: { launcher.reply(true, approval.updateChoice ? 1 : choices.currentIndex); approval.close() }
                 }
             }
         }
