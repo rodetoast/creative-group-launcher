@@ -1,6 +1,6 @@
 # Southpaw 도구 런처 개발 현황
 
-확인일 2026-12-01 · 기본 브랜치 `main` · [개발 브랜치](https://github.com/rodetoast/creative-group-launcher/tree/codex/workspace-refinement-20261125) · [이전 운영 조사 기준 소스 커밋](https://github.com/rodetoast/creative-group-launcher/commit/c1d39e1552456ca2b443287ea0ddc70544d21004)
+확인일 2026-12-04 · 기본 브랜치 `main` · [개발 브랜치](https://github.com/rodetoast/creative-group-launcher/tree/codex/workspace-refinement-20261125) · [이전 운영 조사 기준 소스 커밋](https://github.com/rodetoast/creative-group-launcher/commit/c1d39e1552456ca2b443287ea0ddc70544d21004)
 
 사내 직원이 제작 도구를 설치·실행·업데이트하는 통합 런처입니다.
 
@@ -23,6 +23,10 @@ GUI 0.2.3 / Bootstrap v4 / Rod Latest17 운영. 작업 공간과 안정 도구 �
 **알려진 제약과 미검증** 과거 Bootstrap WinError 5의 정확한 원인은 미확정입니다. Windows 설치 목록 비노출은 기존 보고서의 제약입니다. 직원별 업데이트 완료는 미확인입니다.
 
 이번 확인에서는 원격 Git과 공개 서명 카탈로그를 대조했습니다. 기능 시험과 패키징은 기존 보고서의 범위를 따릅니다.
+
+## 0.2.4 업데이트 선택 후보 (2026-12-04)
+
+[후보·검증·운영 경계](UPDATE_DIALOG_0.2.4.ko.md) · [실제 Windows 화면](ui-reviews/0.2.4/README.md). 기존 버전 실행과 업데이트를 선택할 수 있습니다. (3) Aseprite Tag Tools 0.5.0 RC2 아이콘과 카탈로그 노트 후보를 적용했습니다. 관련 QML 12개, 시험키 Windows GUI 갱신·ready/confirmed 및 Tag Tools 격리 설치 경로를 확인했습니다. 운영 런처는 0.2.3 / Rod17이며 0.2.4는 미서명 로컬 후보입니다.
 
 ## 작업 공간 후속 개발 (2026-11-25)
 
