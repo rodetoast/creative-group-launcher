@@ -43,3 +43,22 @@ Tag Tools는 [고정 RC2 인계](https://github.com/rodetoast/toasty/blob/7a0f57
 - 별도 격리 루트에서 런처 **0.2.3**과 **0.2.4**의 실제 QML 업데이트 버튼과 기존 설치 엔진으로 같은 0.4.0 → RC4를 적용했습니다. 서명 검증에는 메모리의 시험키, 전달에는 원본 ZIP을 사용했습니다. 0.2.4에서 표준 노트 분류를 확인하고 런처 버튼으로 RC4 Windows 주 창을 열어 정상 종료했습니다.
 - 양쪽에서 실제 RC4 EXE 해시, 기존 `tag-master` 설치 관계, 사용자 사전·설정·오류 로그의 합성 데이터를 확인했습니다. 0.2.4 패키지 자체의 관리형 갱신과 ready/confirmed 및 실패 보호는 검증된 동일 바이너리의 기존 결과를 재사용했습니다.
 - Photoshop/Aseprite 호스트 기능, 공개 HTTPS 운영 경로 및 직원 PC 적용은 이번에 반복 시험하지 않았습니다. 승인된 다음 작업은 아직 없습니다. 운영 서명, Draft 및 게시·Latest 변경에는 별도 사용자 승인이 필요합니다.
+
+## Rod18 정식 배포
+
+[Rod 카탈로그18](https://github.com/rodetoast/creative-group-releases/releases/tag/rodetoast-catalog-000018)을 정식 공개하고 운영 Latest로 지정했습니다. Release ID `468797389`, 저장소 ID `1462539740`, catalog ID `creative-group-launcher-rodetoast-1462539740`, sequence `18`입니다. 런처 0.2.4와 (3) Aseprite Tag Tools 0.5.0을 승인된 원본 ZIP 그대로 게시했습니다. Tag Tools release_id는 `0.5.0-rc4-e2a5608`이며 표준 릴리스 노트와 확정 제품 아이콘을 사용합니다.
+
+Draft와 공개 HTTPS 각각에서 8자산을 재다운로드해 크기·SHA-256, 운영 Ed25519 서명과 순번을 검증했습니다. Rod17 신뢰 상태와 Toast9 Bridge의 내장 Rod 정책에 따라 공개 Rod18을 조회·수락했습니다. 18 수락 후 17은 거부됐습니다. Bootstrap v4, 다른 도구 4개의 ZIP과 카탈로그 항목, Toast9, 시험11, 기존 Setup과 이전 Rod Release를 보존했습니다.
+
+0.2.4 관리형 기동과 Tag Tools 설치·실행·데이터 보존은 확정 후보의 기존 격리 Windows 결과를 재사용했습니다. 직원별 업데이트와 운영 게시 후 Windows 및 Aseprite 호스트 기능은 시험 범위에 포함되지 않았습니다.
+
+| 공개 자산 | 바이트 | SHA-256 |
+| --- | ---: | --- |
+| `ase-viewer--0.5.8.4-team-3bf37dd.zip` | 22,085,231 | `2532c273c4cf9930cf882ef1f84cae55c9a97479a69123431560b1299edec2d2` |
+| `catalog.json` | 30,014 | `497f0d6e8613aa4789c00b9044a6a8c47e576cdac85395980f069889c868a412` |
+| `catalog.sig.json` | 239 | `2c5ddc83370367fe44da94a995b498b0b6df6f6df8165a4f6d8a4dab5628b0e2` |
+| `creative-group-launcher--rodetoast-launcher-0.2.4.zip` | 71,012,072 | `71cc3466d1a69a13c37e474976bfb7fdd3a5ba106075b2f17d7f26da1eb59667` |
+| `pivot-fixer--0.3.3-team-80b84c9.zip` | 20,709,116 | `214c966925e9def3aeebeb0245359e355606bf3627c47b29d956a78e5ec37361` |
+| `ps2ase--0.3.7-rc3-ac0d5d9.zip` | 59,384,136 | `1fb75f6656c44b2f92106e97f3f30ce420248456a18e5168c865dab8122c851b` |
+| `tag-master--0.5.0-rc4-e2a5608.zip` | 42,465,559 | `61c2737694f28cbde950d807c8440a063bb4a76f9bda64f4a5bb8a0e120f5908` |
+| `tilenamer--0.1.6-rc3-8ba7a1e.zip` | 54,046,715 | `aac38dc3a47dffe1a1cb7c2de3048922c4e45240df84ba6a6347107d67b9c3b4` |

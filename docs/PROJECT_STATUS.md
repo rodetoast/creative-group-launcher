@@ -10,7 +10,7 @@
 
 ## 배포 상태
 
-**0.2.3 / Bootstrap v4** · `rodetoast-launcher-0.2.3` · `creative-group-launcher--rodetoast-launcher-0.2.3.zip` (onedir) · 실행 파일 `CreativeGroupLauncher.exe`. [Rod 운영 카탈로그](https://github.com/rodetoast/creative-group-releases/releases/tag/rodetoast-catalog-000017)
+**0.2.4 / Bootstrap v4** · `rodetoast-launcher-0.2.4` · `creative-group-launcher--rodetoast-launcher-0.2.4.zip` (onedir) · 실행 파일 `CreativeGroupLauncher.exe`. [Rod 운영 카탈로그18](https://github.com/rodetoast/creative-group-releases/releases/tag/rodetoast-catalog-000018)
 
 신규 직원은 [Rod Setup 0.1.6.0](https://github.com/rodetoast/creative-group-releases/releases/tag/employee-setup-0.1.6.0)을 사용합니다. 기존 직원은 바로가기와 업데이트 버튼을 사용합니다. [Toast9](https://github.com/toast-source/creative-group-releases/releases/tag/production-catalog-000009)의 Bridge 0.1.6이 기존 설치의 Rod 진입 경로입니다.
 
@@ -18,15 +18,15 @@
 
 ## 개발과 검증
 
-GUI 0.2.3 / Bootstrap v4 / Rod Latest17 운영. 작업 공간과 안정 도구 바로가기, 기존 v3의 v4 자동 교체 및 중복 실행 안내를 제공했습니다.
+GUI 0.2.4 / Bootstrap v4 / Rod Latest18 운영. 업데이트 확인 창에서 설치·대상 버전과 변경 내역을 확인하고 기존 버전을 실행할 수 있습니다.
 
 **알려진 제약과 미검증** 과거 Bootstrap WinError 5의 정확한 원인은 미확정입니다. Windows 설치 목록 비노출은 기존 보고서의 제약입니다. 직원별 업데이트 완료는 미확인입니다.
 
 이번 확인에서는 원격 Git과 공개 서명 카탈로그를 대조했습니다. 기능 시험과 패키징은 기존 보고서의 범위를 따릅니다.
 
-## 0.2.4 업데이트 선택 후보 (2026-12-04)
+## 0.2.4 업데이트 선택 정식 배포
 
-[Rod18 최종 통합 후보](UPDATE_DIALOG_0.2.4.ko.md#rod18-통합-후보-확정) · [Windows 화면](ui-reviews/0.2.4/README.md). 런처 0.2.4의 기존 ZIP을 유지하고 (3) Aseprite Tag Tools 0.5.0 RC4와 표준 노트를 적용했습니다. 런처 갱신 전후 QML의 도구 업데이트·데이터 보존 및 RC4 Windows 실행을 확인했습니다. 운영 런처는 0.2.3 / Rod17이며 Rod18은 미서명 후보입니다.
+[Rod18 정식 배포·검증](UPDATE_DIALOG_0.2.4.ko.md#rod18-정식-배포) · [Windows 화면](ui-reviews/0.2.4/README.md). 런처 0.2.4와 (3) Aseprite Tag Tools 0.5.0 RC4를 배포했습니다. 공개 8자산 검증과 Rod17·Toast9 Bridge의 조회 호환성을 확인했고, 격리 Windows 및 데이터 보존 증거를 재사용했습니다. 직원 PC 적용은 미확인입니다.
 
 ## 작업 공간 후속 개발 (2026-11-25)
 
