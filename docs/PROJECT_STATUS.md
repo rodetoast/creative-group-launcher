@@ -60,3 +60,5 @@ Windows PyInstaller 관리형 GUI 빌드 및 launcher-package.json. Setup은 별
 **다음 단계** 기존 직원은 현재 바로가기에서 업데이트 버튼을 사용합니다. 현장 오류가 들어오면 진입점 해시와 교체 기록을 보존해 분석합니다.
 
 [README.md](https://github.com/rodetoast/creative-group-launcher/blob/c1d39e1552456ca2b443287ea0ddc70544d21004/README.md) · [docs/ARCHITECTURE.md](https://github.com/rodetoast/creative-group-launcher/blob/c1d39e1552456ca2b443287ea0ddc70544d21004/docs/ARCHITECTURE.md) · [docs/LAUNCHER_UI_AND_STARTUP.ko.md](https://github.com/rodetoast/creative-group-launcher/blob/c1d39e1552456ca2b443287ea0ddc70544d21004/docs/LAUNCHER_UI_AND_STARTUP.ko.md) · [docs/GITHUB_OWNER_COMPATIBILITY.ko.md](https://github.com/rodetoast/creative-group-launcher/blob/c1d39e1552456ca2b443287ea0ddc70544d21004/docs/GITHUB_OWNER_COMPATIBILITY.ko.md) · [개발 허브 요약](https://github.com/rodetoast/southpaw-development-hub/blob/main/projects/launcher.md)
+
+2026-12-10: [(2) Sprite Pivot v0.4.0 RC3 / Rod19 최종 미서명 후보](SPRITE_PIVOT_ROD19.ko.md). 실제 Rod18 v0.3.3의 격리 QML 업데이트와 설정 보존, 패키징된 런처 0.2.5의 이름 및 승인 아이콘을 확인했다. 운영 Rod18 / 런처 0.2.4, Toast9 및 시험11을 유지한다. 운영 서명·공개 승인 대기.
