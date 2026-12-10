@@ -1,6 +1,6 @@
 # Southpaw 도구 런처 개발 현황
 
-확인일 2026-12-08 · 기본 브랜치 `main` · [개발 브랜치](https://github.com/rodetoast/creative-group-launcher/tree/codex/workspace-refinement-20261125) · [이전 운영 조사 기준 소스 커밋](https://github.com/rodetoast/creative-group-launcher/commit/c1d39e1552456ca2b443287ea0ddc70544d21004)
+확인일 2026-12-10 · 기본 브랜치 `main` · [개발 브랜치](https://github.com/rodetoast/creative-group-launcher/tree/codex/sprite-pivot-rod19-20261210) · [이전 운영 조사 기준 소스 커밋](https://github.com/rodetoast/creative-group-launcher/commit/c1d39e1552456ca2b443287ea0ddc70544d21004)
 
 사내 직원이 제작 도구를 설치·실행·업데이트하는 통합 런처입니다.
 
@@ -10,7 +10,7 @@
 
 ## 배포 상태
 
-**0.2.4 / Bootstrap v4** · `rodetoast-launcher-0.2.4` · `creative-group-launcher--rodetoast-launcher-0.2.4.zip` (onedir) · 실행 파일 `CreativeGroupLauncher.exe`. [Rod 운영 카탈로그18](https://github.com/rodetoast/creative-group-releases/releases/tag/rodetoast-catalog-000018)
+**0.2.5 / Bootstrap v4** · `rodetoast-launcher-0.2.5` · `creative-group-launcher--rodetoast-launcher-0.2.5.zip` (onedir) · 실행 파일 `CreativeGroupLauncher.exe`. [Rod 운영 카탈로그19](https://github.com/rodetoast/creative-group-releases/releases/tag/rodetoast-catalog-000019)
 
 신규 직원은 [Rod Setup 0.1.6.0](https://github.com/rodetoast/creative-group-releases/releases/tag/employee-setup-0.1.6.0)을 사용합니다. 기존 직원은 바로가기와 업데이트 버튼을 사용합니다. [Toast9](https://github.com/toast-source/creative-group-releases/releases/tag/production-catalog-000009)의 Bridge 0.1.6이 기존 설치의 Rod 진입 경로입니다.
 
@@ -18,7 +18,7 @@
 
 ## 개발과 검증
 
-GUI 0.2.4 / Bootstrap v4 / Rod Latest18 운영. 업데이트 확인 창에서 설치·대상 버전과 변경 내역을 확인하고 기존 버전을 실행할 수 있습니다.
+GUI 0.2.5 / Bootstrap v4 / Rod Latest19 운영. 업데이트 확인 창에서 설치·대상 버전과 변경 내역을 확인하고 기존 버전을 실행할 수 있습니다.
 
 **알려진 제약과 미검증** 과거 Bootstrap WinError 5의 정확한 원인은 미확정입니다. Windows 설치 목록 비노출은 기존 보고서의 제약입니다. 직원별 업데이트 완료는 미확인입니다.
 
@@ -32,7 +32,7 @@ GUI 0.2.4 / Bootstrap v4 / Rod Latest18 운영. 업데이트 확인 창에서 �
 
 - [#5 설치 완료 안내의 실행 버튼](https://github.com/rodetoast/southpaw-development-hub/issues/5): 신규 설치에서 업데이트 전용 실행 필드가 숨겨져 안내의 실행 요청도 차단되는 원인을 소스에서 확인했습니다. 사용자 PC 재현은 미확인입니다.
 - [#6 바로가기 생성 성공·이미 존재 후 미표시](https://github.com/rodetoast/southpaw-development-hub/issues/6): 결과 전달·진단 부족은 소스에서 확인했습니다. 실제 Windows 바탕화면 경로 불일치가 원인 후보이며, 사용자 PC의 파일·Explorer 경로는 미확인입니다. 다음 개발 때 실행 계정과 DesktopDirectory, Explorer가 표시하는 폴더, 링크 경로·대상·인자를 읽기 전용으로 대조합니다.
-- 두 이슈는 다음 개발 주기에 함께 처리합니다. 사용자 결정을 따라 Rod18 운영을 유지하며 핫픽스와 별도 배포는 대기합니다.
+- 두 이슈는 다음 개발 주기에 함께 처리하며 Rod19 배포 범위에서 제외했습니다.
 
 ## 작업 공간 후속 개발 (2026-11-25)
 
@@ -61,4 +61,4 @@ Windows PyInstaller 관리형 GUI 빌드 및 launcher-package.json. Setup은 별
 
 [README.md](https://github.com/rodetoast/creative-group-launcher/blob/c1d39e1552456ca2b443287ea0ddc70544d21004/README.md) · [docs/ARCHITECTURE.md](https://github.com/rodetoast/creative-group-launcher/blob/c1d39e1552456ca2b443287ea0ddc70544d21004/docs/ARCHITECTURE.md) · [docs/LAUNCHER_UI_AND_STARTUP.ko.md](https://github.com/rodetoast/creative-group-launcher/blob/c1d39e1552456ca2b443287ea0ddc70544d21004/docs/LAUNCHER_UI_AND_STARTUP.ko.md) · [docs/GITHUB_OWNER_COMPATIBILITY.ko.md](https://github.com/rodetoast/creative-group-launcher/blob/c1d39e1552456ca2b443287ea0ddc70544d21004/docs/GITHUB_OWNER_COMPATIBILITY.ko.md) · [개발 허브 요약](https://github.com/rodetoast/southpaw-development-hub/blob/main/projects/launcher.md)
 
-2026-12-10: [(2) Sprite Pivot v0.4.0 RC3 / Rod19 최종 미서명 후보](SPRITE_PIVOT_ROD19.ko.md). 실제 Rod18 v0.3.3의 격리 QML 업데이트와 설정 보존, 패키징된 런처 0.2.5의 이름 및 승인 아이콘을 확인했다. 운영 Rod18 / 런처 0.2.4, Toast9 및 시험11을 유지한다. 운영 서명·공개 승인 대기.
+2026-12-10: [Rod19 정식 배포 및 확인](SPRITE_PIVOT_ROD19.ko.md#rod19-정식-배포). 런처 0.2.5와 (2) Sprite Pivot v0.4.0을 공개했습니다. Draft·공개 자산 8개 및 운영 서명, 기존 관리형 롤포워드, Toast9 Bridge의 실제 Rod19 초기화를 검증했습니다. 직원별 적용은 미확인입니다.
