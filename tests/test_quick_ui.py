@@ -111,6 +111,68 @@ class QuickUiTests(unittest.TestCase):
         self.assertFalse(notice.isVisible())
         self.assertEqual(grid.mapToScene(QPointF()), before)
 
+    def test_install_notice_runs_the_installed_app_and_preserves_failure(self):
+        source, app = package(self.root / "packages")
+        catalog = self.root / "catalog.json"
+        atomic_json(catalog, catalog_document([app]))
+        window = self.window(catalog_path=catalog)
+        window.provider, window.online = LocalProvider(source), True
+        window.render()
+        QTest.qWait(60)
+        QTimer.singleShot(100, lambda: self.click(window, "confirmAction"))
+        self.click(window, "primaryAction")
+        self.wait_task(window)
+        QTest.qWait(60)
+        self.assertFalse(window.launch_current.isVisible())
+        with patch.object(self.engine, "pending_recovery", return_value=True):
+            self.click(window, "launchInstalledToast")
+        self.assertEqual(window.install_notice["id"], app.app_id)
+        self.assertIn("복구", window.install_notice["feedback"])
+        self.assertFalse(self.processes.calls)
+        self.click(window, "launchInstalledToast")
+        self.assertEqual(self.processes.calls, [self.engine.resolve_launch(app)])
+        self.assertEqual(window.install_notice, {})
+
+    def test_shortcut_result_in_notice_and_cleanup_only_after_success(self):
+        from southpaw_tools.tool_shortcuts import ShortcutResult
+
+        source, app = package(self.root / "packages")
+        catalog = self.root / "catalog.json"
+        atomic_json(catalog, catalog_document([app]))
+        window = self.window(catalog_path=catalog)
+        window.tool_entry = self.root / "CGLBootstrap.exe"
+        window.tool_entry.touch()
+        window.install_notice = {"id": app.app_id, "title": app.display_name}
+        self.engine.install(app, LocalProvider(source))
+        window.render()
+        QTest.qWait(60)
+        with (patch.object(self.engine, "resolve_verified_launch", wraps=self.engine.resolve_launch),
+              patch("southpaw_tools.quick_ui._shortcut_icon", side_effect=OSError("no icon")),
+              patch("southpaw_tools.tool_shortcuts.desktop_shortcuts",
+                    return_value=ShortcutResult("created", self.root, (self.root / "Dummy (Southpaw).lnk",))) as links):
+            self.click(window, "shortcutInstallToast")
+            links.assert_called_once()
+            self.assertIsNone(links.call_args.kwargs["icon"])
+        view = window.surface.view
+        self.assertIn("기본 아이콘", view["noticeShortcutFeedback"]["text"])
+        self.assertEqual(view["shortcutFeedback"]["folder"], str(self.root))
+
+        with patch.object(window, "_shortcut_status") as status:
+            with patch.object(window, "_ask", return_value=False):
+                window.remove()
+            status.assert_not_called()
+            self.assertEqual(self.engine.installed(app.app_id), app)
+            with (patch.object(window, "_ask", return_value=True),
+                  patch.object(self.engine, "uninstall", side_effect=LauncherError("removal failed"))):
+                window.remove()
+                self.wait_task(window)
+            status.assert_not_called()
+            with patch.object(window, "_ask", return_value=True):
+                window.remove()
+                self.wait_task(window)
+            status.assert_called_once_with(app.app_id, "remove")
+        self.assertIsNone(self.engine.installed(app.app_id))
+
     def test_settings_dismissal_consumes_click_and_returns_focus(self):
         window = self.window()
         root = window.quick.rootObject()

@@ -1,12 +1,13 @@
 """Qt Quick presentation of the existing launcher workflow."""
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import datetime, timezone
+from hashlib import sha256
 from pathlib import Path
 import re
 import sys
 
 from PySide6.QtCore import QBuffer, QIODevice, QObject, Property, QEventLoop, QSize, Qt, QTimer, QUrl, Signal, Slot
-from PySide6.QtGui import QFontDatabase, QIcon, QImage
+from PySide6.QtGui import QDesktopServices, QFontDatabase, QIcon, QImage
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtQuickWidgets import QQuickWidget
 from PySide6.QtWidgets import QApplication
@@ -17,7 +18,7 @@ from .common import LauncherError, app_lock, atomic_bytes, atomic_json, inside, 
 from .ui import ASSETS, REFRESH_OPERATIONS, MainWindow, NotesDocument, app_icon
 
 
-def _shortcut_icon(executable, path):
+def _shortcut_icon(executable, root, app_id):
     """Copy the verified PE's icon into the stable per-user shortcut directory."""
     if sys.platform != "win32":
         return None
@@ -37,6 +38,7 @@ def _shortcut_icon(executable, path):
         if image.isNull() or not buffer.open(QIODevice.OpenModeFlag.WriteOnly) or not image.save(buffer, "ICO"):
             return None
         data = bytes(buffer.data())
+        path = inside(root, f"shortcut-icons/{app_id}-{sha256(data).hexdigest()}.ico")
         if not path.is_file() or path.read_bytes() != data:
             atomic_bytes(path, data)
         return path
@@ -341,6 +343,8 @@ class LauncherSurface(QObject):
                       selectedUpdate=not w.catalog_error and any(
                           row["id"] == app.app_id and row["update"] for row in self._all_rows) if app else False,
                       installNotice=dict(w.install_notice),
+                      shortcutFeedback=w.shortcut_feedback.get(app.app_id, {}) if app else {},
+                      noticeShortcutFeedback=w.shortcut_feedback.get(w.install_notice.get("id"), {}),
                       shortcutAvailable=bool(w.tool_entry and not w.github_test_mode),
                       issues=dict(w.app_issues), noteGroups=getattr(w.notes, "groups", []))
         return result
@@ -425,6 +429,34 @@ class LauncherSurface(QObject):
                 and not getattr(self.window, "bridge_in_progress", False)
                 and self.selectApp(app_id)):
             self.act(command)
+
+    @Slot()
+    def launchInstalledNotice(self):
+        notice = self.window.install_notice
+        app_id = notice.get("id")
+        if not app_id:
+            return
+        if self._loop is not None:
+            notice["feedback"] = "열린 확인 창을 닫은 뒤 다시 시도해 주세요."
+        else:
+            previous = self.window.selected()
+            if self.selectApp(app_id) and self.window.launch():
+                self.dismissInstall()
+                return
+            notice["feedback"] = (self.window.message.text() if self.window.selected()
+                                   and self.window.selected().app_id == app_id
+                                   else "설치된 프로그램을 목록에서 확인할 수 없습니다.")
+            if previous is not None and previous.app_id != app_id:
+                self.selectApp(previous.app_id)
+        self.invalidate()
+
+    @Slot(str)
+    def openShortcutFolder(self, app_id):
+        result = self.window.shortcut_feedback.get(app_id, {})
+        folder = result.get("folder")
+        if folder and not QDesktopServices.openUrl(QUrl.fromLocalFile(folder)):
+            result["text"] += " · 바탕화면 폴더를 열지 못했습니다."
+            self.invalidate()
 
     @Slot(str)
     def act(self, command):
@@ -520,6 +552,7 @@ class QuickLauncherWindow(MainWindow):
     def _build(self):
         self.running_tools = set()
         self.install_notice = {}
+        self.shortcut_feedback = {}
         self._scan = None
         self._process_pool = ThreadPoolExecutor(max_workers=1)
         self._process_poll = QTimer(self, interval=100)
@@ -614,56 +647,106 @@ class QuickLauncherWindow(MainWindow):
         return app_id in self.running_tools
 
     def activate_selected(self):
-        app = self.selected()
-        if (app and not self.github_test_mode and self.task is None and not self._launcher_handoff):
-            try:
-                if not self.installer.is_running(app.app_id):
-                    self.launch()
-                    self._scan_tools()
-                    return
-                if self.installer.processes.activate(self.paths.app(app.app_id)):
-                    self.message.setText("열린 창으로 이동했습니다.")
-                else:
-                    self.message.setText("이미 실행 중입니다. 작업 표시줄에서 확인해 주세요.")
-            except (LauncherError, OSError) as exc:
-                self.message.setText(str(exc))
+        return self.launch()
 
     def launch(self):
         app = self.selected()
-        if app and not self.github_test_mode:
-            try:
-                if self.installer.is_running(app.app_id):
-                    self.activate_selected()
-                    return
-            except (LauncherError, OSError) as exc:
-                self.message.setText(str(exc))
-                return
-        super().launch()
-        self._scan_tools()
+        if self.task or self._launcher_handoff or getattr(self, "bridge_in_progress", False):
+            self.message.setText("진행 중인 작업을 마친 뒤 실행해 주세요.")
+            return False
+        if not app or self.github_test_mode:
+            self.message.setText("격리 시험 모드에서는 EXE 실행이 차단됩니다." if self.github_test_mode
+                                 else "실행할 프로그램을 선택해 주세요.")
+            return False
+        try:
+            if self.installer.pending_recovery(app.app_id):
+                raise LauncherError("설치 복구를 마친 뒤 실행해 주세요.")
+            if self.installer.is_running(app.app_id):
+                if not self.installer.processes.activate(self.paths.app(app.app_id)):
+                    raise LauncherError("이미 실행 중입니다. 작업 표시줄에서 확인해 주세요.")
+                self.message.setText("열린 창으로 이동했습니다.")
+            else:
+                self.installer.launch(app.app_id)
+                self.message.setText(f"{app.display_name} 실행 요청 완료")
+            self._scan_tools()
+            return True
+        except (LauncherError, OSError) as exc:
+            self.message.setText(str(exc))
+            return False
+
+    def _update_shortcut(self, app_id, action, display_name=""):
+        from .tool_shortcuts import desktop_shortcuts
+
+        if not self.tool_entry or self.github_test_mode:
+            raise LauncherError("지원 Bootstrap으로 시작한 런처에서 바로가기를 관리할 수 있습니다.")
+        with app_lock(self.paths.lock(app_id)):
+            current = self.installer.installed(app_id)
+            if self.installer.pending_recovery(app_id):
+                raise LauncherError("설치 복구를 먼저 완료해 주세요.")
+            if action == "remove" and current:
+                raise LauncherError("활성 설치가 있어 바로가기를 보존했습니다.")
+            icon = None
+            if action != "remove":
+                if not current:
+                    raise LauncherError("설치 후 바탕화면 바로가기를 만들 수 있습니다.")
+                executable, _ = self.installer.resolve_verified_launch(current)
+                try:
+                    icon = _shortcut_icon(executable, self.paths.root, app_id)
+                except (LauncherError, OSError, RuntimeError, ValueError):
+                    pass  # Existing links keep their icon; new links use Bootstrap's default.
+            legacy = inside(self.paths.root, f"shortcut-icons/{app_id}.ico")
+            return desktop_shortcuts(self.tool_entry, app_id, action=action, display_name=display_name,
+                                     icon=icon, legacy_icon=legacy if legacy.is_file() else None), icon
+
+    def _shortcut_status(self, app_id, action, display_name=""):
+        state = "failed"
+        try:
+            result, icon = self._update_shortcut(app_id, action, display_name)
+            state = result.state
+            messages = {
+                "created": "바로가기를 만들었습니다." if icon else "바로가기를 만들었습니다. 기본 아이콘을 사용합니다.",
+                "updated": "기존 바로가기의 아이콘을 갱신했습니다.",
+                "exists": ("아이콘을 가져오지 못해 기존 바로가기를 유지했습니다." if action == "refresh" and not icon
+                           else "기존 바로가기를 유지했습니다."),
+                "unmanaged": "같은 실행 대상의 기존 링크를 보존했습니다. 런처 관리 표식은 없습니다.",
+                "conflict": "같은 이름의 기존 파일을 보존했습니다.",
+                "removed": "런처 관리 바로가기를 정리했습니다.",
+                "none": "",
+            }
+            message = messages[state.removesuffix("_no_notify")]
+            if state.endswith("_no_notify"):
+                message += " Windows 바탕화면 갱신 요청을 전달하지 못했습니다."
+            if message:
+                folder = str(result.desktop)
+                location = str(result.paths[0]) if len(result.paths) == 1 else folder
+                self.shortcut_feedback[app_id] = {"text": f"{message} · {location}", "folder": folder}
+            else:
+                self.shortcut_feedback.pop(app_id, None)
+        except (LauncherError, OSError) as exc:
+            prefix = {"create": "", "refresh": "프로그램 업데이트 완료 · 바로가기 아이콘 갱신 실패 · ",
+                      "remove": "프로그램 제거 완료 · 바로가기 정리 실패 · "}[action]
+            self.shortcut_feedback[app_id] = {"text": prefix + str(exc)}
+        feedback = self.shortcut_feedback.get(app_id, {})
+        message = feedback.get("text")
+        if message:
+            original = self.message.text()
+            self.message.setText(f"{original} · {message}" if action != "create" and original else message)
+        try:
+            atomic_json(inside(self.paths.root, f"diagnostics/shortcut-{app_id}.json"), {
+                "app_id": app_id, "version": __version__, "action": action, "result": state,
+                "at_utc": datetime.now(timezone.utc).isoformat(), **feedback,
+            })
+        except (LauncherError, OSError):
+            pass  # A diagnostic write cannot change the outcome.
 
     def create_shortcut(self):
         app = self.selected()
-        if not app or not self.tool_entry or self.github_test_mode or self._launcher_handoff or self.task:
+        if not app:
             return
-        try:
-            from .tool_shortcuts import create_desktop_shortcut
-
-            with app_lock(self.paths.lock(app.app_id)):
-                current = self.installer.installed(app.app_id)
-                if not current:
-                    return
-                if self.installer.pending_recovery(app.app_id):
-                    raise LauncherError("설치 복구를 마친 뒤 바로가기를 만들어 주세요.")
-                executable, _ = self.installer.resolve_verified_launch(current)
-                icon = _shortcut_icon(executable, inside(self.paths.root, f"shortcut-icons/{app.app_id}.ico"))
-                created = create_desktop_shortcut(self.tool_entry, app.app_id, app.display_name, icon=icon)
-            if created:
-                self.message.setText("바탕화면에 바로가기를 만들었습니다." if icon else
-                                     "바로가기를 만들었습니다. 이 버전에서는 도구 아이콘을 가져오지 못했습니다.")
-            else:
-                self.message.setText("같은 바로가기가 이미 있습니다.")
-        except (LauncherError, OSError) as exc:
-            self.message.setText(str(exc))
+        if self.task or self._launcher_handoff or getattr(self, "bridge_in_progress", False):
+            self.shortcut_feedback[app.app_id] = {"text": "진행 중인 작업을 마친 뒤 다시 시도해 주세요."}
+            return
+        self._shortcut_status(app.app_id, "create", app.display_name)
 
     def pin_help(self):
         self.surface.ask("작업 표시줄 고정 방법",
@@ -709,7 +792,16 @@ class QuickLauncherWindow(MainWindow):
             self.app_issues[self.active_app] = self.task.error
         elif self.operation.startswith("설치: ") and result and not self.github_test_mode:
             self.install_notice = {"id": result.app_id, "title": result.display_name}
+        operation, app_id = self.operation, self.active_app
+        completed = not self.task.error and bool(result)
         super()._finished()
+        if completed and app_id and self.tool_entry and not self.github_test_mode:
+            if operation.startswith("제거: "):
+                if self.install_notice.get("id") == app_id:
+                    self.install_notice = {}
+                self._shortcut_status(app_id, "remove")
+            elif operation.startswith(("업데이트: ", "복구 설치: ")) or operation == "버전 전환":
+                self._shortcut_status(app_id, "refresh")
         self.surface.sync_rows()
 
     def _automatic_refresh(self):

@@ -591,17 +591,16 @@ Item {
                 Layout.fillWidth: true
                 spacing: root.tightGap
                 LauncherButton {
+                    objectName: "launchInstalledToast"
                     text: "실행"
                     glyph: "play"
                     emphasis: true
                     implicitHeight: 32
                     enabled: !root.working
-                    onClicked: {
-                        launcher.actOnApp(root.dataView.installNotice.id, "launch")
-                        launcher.dismissInstall()
-                    }
+                    onClicked: launcher.launchInstalledNotice()
                 }
                 LauncherButton {
+                    objectName: "shortcutInstallToast"
                     text: "바탕화면 바로가기"
                     glyph: "shortcut"
                     visible: root.dataView.shortcutAvailable
@@ -609,6 +608,24 @@ Item {
                     implicitHeight: 32
                     onClicked: launcher.actOnApp(root.dataView.installNotice.id, "shortcut")
                 }
+            }
+            Caption {
+                Layout.fillWidth: true
+                text: root.dataView.installNotice.feedback || ""
+                visible: !!text
+                wrapMode: Text.Wrap
+            }
+            Caption {
+                Layout.fillWidth: true
+                text: root.dataView.noticeShortcutFeedback.text || ""
+                visible: !!text
+                wrapMode: Text.Wrap
+            }
+            LauncherButton {
+                text: "바탕화면 폴더 열기"
+                quiet: true
+                visible: !!root.dataView.noticeShortcutFeedback.folder
+                onClicked: launcher.openShortcutFolder(root.dataView.installNotice.id)
             }
         }
     }
@@ -1129,6 +1146,18 @@ Item {
                                       ? "런처 창을 열지 않고 설치된 버전을 실행할 수 있습니다."
                                       : "도구 바로가기는 지원 Bootstrap으로 시작한 경우 만들 수 있습니다."
                                 wrapMode: Text.Wrap
+                            }
+                            Caption {
+                                Layout.fillWidth: true
+                                text: root.dataView.shortcutFeedback.text || ""
+                                visible: !!text
+                                wrapMode: Text.Wrap
+                            }
+                            LauncherButton {
+                                text: "바탕화면 폴더 열기"
+                                quiet: true
+                                visible: !!root.dataView.shortcutFeedback.folder
+                                onClicked: launcher.openShortcutFolder(root.dataView.selectedId)
                             }
                         }
                         Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: root.line }
